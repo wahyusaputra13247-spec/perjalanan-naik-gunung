@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1a2a1f">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="Jalan ke Bukit — petualangan puzzle 5 bab, masing-masing dengan bosnya. Dari halaman rumah sampai puncak bukit.">
+<meta name="author" content="Studio Lentera">
+<title>Jalan ke Bukit — 5 Bab &amp; 5 Bos</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231a2a1f'/%3E%3Cpath d='M8 50 L28 20 L40 34 L50 22 L56 50 Z' fill='%237aa86b'/%3E%3Ccircle cx='46' cy='16' r='6' fill='%23e8c060'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --sky:#cfe6ef; --grass:#5f8f4a; --soil:#8a6b4a; --ink:#1f2a1e; --paper:#f6f0e2;
+    --accent:#d98324; --accent2:#2f6b45; --hill:#3f6a3a;
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:'Trebuchet MS','Gill Sans',Verdana,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0d140e;}
+  body{font-family:var(--serif);color:var(--ink);user-select:none;-webkit-user-select:none;overscroll-behavior:none;touch-action:manipulation;}
+  #game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#cfe6ef;}
+  #hud{position:fixed;inset:0;pointer-events:none;z-index:10;
+    padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+    display:none;flex-direction:column;justify-content:space-between;}
+  #hud.on{display:flex;}
+  .hud-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .chip{pointer-events:auto;display:flex;align-items:center;gap:8px;
+    background:rgba(246,240,226,.92);border:1px solid rgba(31,42,30,.25);
+    padding:8px 12px;border-radius:20px;font-family:var(--sans);font-size:13px;color:var(--ink);
+    box-shadow:0 2px 6px rgba(0,0,0,.12);}
+  .chip b{color:var(--accent2);}
+  .icon-btn{pointer-events:auto;width:44px;height:44px;display:grid;place-items:center;
+    background:rgba(246,240,226,.92);border:1px solid rgba(31,42,30,.25);border-radius:50%;
+    color:var(--ink);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12);}
+  .icon-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .icon-btn svg{width:20px;height:20px;}
+  .hud-bottom{display:flex;justify-content:space-between;align-items:flex-end;}
+  #joy{pointer-events:auto;width:120px;height:120px;border-radius:50%;
+    background:rgba(246,240,226,.65);border:2px solid rgba(31,42,30,.25);position:relative;touch-action:none;
+    margin-left:14px;margin-bottom:6px;}
+  #joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;
+    transform:translate(-50%,-50%);background:var(--accent);box-shadow:0 3px 8px rgba(0,0,0,.25);will-change:transform;}
+  #actBtn{pointer-events:auto;width:78px;height:78px;border-radius:50%;
+    background:rgba(246,240,226,.92);border:2px solid var(--accent);color:var(--ink);
+    display:grid;place-items:center;font-family:var(--sans);font-size:11px;letter-spacing:.08em;
+    text-transform:uppercase;cursor:pointer;touch-action:none;margin-right:20px;margin-bottom:6px;
+    font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.15);}
+  #actBtn:active{background:var(--accent);color:#fff;}
+  .screen{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:24px;padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));
+    background:linear-gradient(160deg,#cfe6ef 0%,#a9cfdc 40%,#7bb07a 100%);
+    transition:opacity .35s,visibility .35s;overflow-y:auto;}
+  .screen.hide{opacity:0;visibility:hidden;pointer-events:none;}
+  .card{width:100%;max-width:520px;background:var(--paper);border:1px solid rgba(31,42,30,.2);
+    border-radius:14px;padding:28px 24px;box-shadow:0 12px 32px rgba(31,42,30,.18);position:relative;}
+  .eyebrow{font-family:var(--sans);font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--accent2);}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(1.9rem,6vw,2.8rem);line-height:1.05;margin:8px 0 0;color:var(--ink);letter-spacing:-.02em;}
+  h1 em{font-style:italic;color:var(--accent);}
+  h2{font-family:var(--serif);font-weight:700;font-size:1.35rem;margin:0 0 10px;color:var(--accent2);}
+  p{margin:0;font-size:15px;line-height:1.65;color:#3a463a;}
+  .lede{margin-top:12px;color:#4a564a;}
+  .menu{display:flex;flex-direction:column;gap:10px;margin-top:22px;}
+  .btn{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    min-height:50px;padding:12px 20px;font-family:var(--serif);font-size:16px;font-weight:600;
+    color:var(--ink);background:#fff;border:1.5px solid rgba(31,42,30,.25);border-radius:10px;
+    cursor:pointer;transition:transform .1s,box-shadow .15s;text-align:left;}
+  .btn:hover{border-color:var(--accent);box-shadow:0 4px 12px rgba(217,131,36,.15);}
+  .btn:active{transform:translateY(1px);}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .btn.primary:hover{background:#c2741d;}
+  .btn .arrow{color:rgba(31,42,30,.4);font-size:18px;}
+  .btn.primary .arrow{color:rgba(255,255,255,.7);}
+  .btn.danger{color:#8a2820;border-color:rgba(138,40,32,.4);}
+  .btn.danger:hover{background:#fbeee9;border-color:#8a2820;}
+  .foot{margin-top:18px;font-family:var(--sans);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6a7a6a;}
+  .foot b{color:var(--accent);}
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid rgba(31,42,30,.12);}
+  .set-row:last-child{border-bottom:0;}
+  .set-row span{font-size:15px;color:#3a463a;}
+  .tg{position:relative;width:52px;height:30px;border-radius:15px;border:1.5px solid rgba(31,42,30,.3);background:#e0e8d8;cursor:pointer;transition:background .15s;flex:none;}
+  .tg[aria-checked="true"]{background:var(--accent);border-color:var(--accent);}
+  .tg::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .18s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+  .tg[aria-checked="true"]::after{transform:translateX(22px);}
+  .tg:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+  .seg{display:inline-flex;border:1.5px solid rgba(31,42,30,.25);border-radius:8px;overflow:hidden;background:#fff;}
+  .seg button{min-height:34px;padding:0 12px;background:transparent;color:var(--ink);border:0;font-family:var(--sans);font-size:12px;cursor:pointer;font-weight:600;}
+  .seg button+button{border-left:1px solid rgba(31,42,30,.15);}
+  .seg button[aria-pressed="true"]{background:var(--accent);color:#fff;}
+  #modal{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,25,18,.7);}
+  #modal.on{display:flex;}
+  #modal .card{max-width:420px;text-align:center;}
+  #modal .menu{flex-direction:row;flex-wrap:wrap;margin-top:4px;}
+  #modal .btn{flex:1 1 auto;justify-content:center;}
+  #toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));
+    transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+    background:rgba(31,42,30,.94);color:var(--paper);padding:12px 20px;border-radius:24px;
+    font-size:14px;z-index:50;transition:opacity .25s,transform .25s;max-width:88vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25);}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+  @media (max-width:480px){
+    .card{padding:22px 18px;}
+    #joy{width:104px;height:104px;}
+    #joyKnob{width:46px;height:46px;}
+    #actBtn{width:68px;height:68px;font-size:10px;}
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important;}}
+  .diag{position:fixed;right:6px;bottom:6px;z-index:99;font-family:monospace;font-size:10px;color:#4a564a;pointer-events:none;user-select:none;text-align:right;opacity:.6;}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Area permainan Jalan ke Bukit"></canvas>
+
+<div id="hud" aria-hidden="true">
+  <div class="hud-row">
+    <div class="chip" aria-live="polite">Bab <b><span id="hudBab">1</span>/5</b> &nbsp;·&nbsp; <span id="hudPuzzleName">Halaman Rumah</span></div>
+    <div class="hud-row" style="gap:8px;">
+      <button id="btnPause" class="icon-btn" aria-label="Jeda" title="Jeda (P)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" fill="currentColor"/><rect x="13.5" y="5" width="3.5" height="14" fill="currentColor"/></svg>
+      </button>
+      <button id="btnMute" class="icon-btn" aria-label="Suara" title="Bisu (M)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8c1.5 1.5 1.5 6.5 0 8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+      <button id="btnFs" class="icon-btn" aria-label="Layar penuh" title="Layar penuh (F)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="hud-bottom">
+    <div id="joy" aria-label="Kontrol gerak" role="application"><div id="joyKnob"></div></div>
+    <button id="actBtn" aria-label="Interaksi">Aksi</button>
+  </div>
+</div>
+
+<section id="screenMenu" class="screen">
+  <div class="card">
+    <div class="eyebrow">Petualangan Puzzle · 5 Bab · 5 Bos</div>
+    <h1>Jalan ke <em>Bukit</em></h1>
+    <p class="lede">Ibu menyiapkan bekal. Perjalanan ke rumah di atas bukit tidak lagi lurus: halaman rumah, kebun labu, jembatan tua, hutan cemara, dan puncak bukit. Di setiap bab ada penunggu yang harus dihadapi — bukan dengan kekerasan, tapi dengan akal.</p>
+    <div class="menu">
+      <button id="btnPlay" class="btn primary">Berangkat dari Bab 1 <span class="arrow">→</span></button>
+      <button id="btnHow" class="btn">Cara Bermain <span class="arrow">→</span></button>
+      <button id="btnSettings" class="btn">Pengaturan <span class="arrow">→</span></button>
+    </div>
+    <p class="foot" id="bestLine">Waktu terbaik: <b>—</b></p>
+  </div>
+</section>
+
+<section id="screenHow" class="screen hide">
+  <div class="card">
+    <div class="eyebrow">Cara Bermain</div>
+    <h2>Alur</h2>
+    <p>Lima bab, masing-masing satu bos. Bos tidak dilawan dengan pukulan, tetapi dengan puzzle yang ia uji. Selesaikan puzzle → bos pergi → lanjut ke bab berikutnya.</p>
+    <h2 style="margin-top:18px;">Rincian tiap bab</h2>
+    <div style="display:grid;gap:10px;font-size:14px;color:#3a463a;">
+      <div><b style="color:var(--accent2);">Bab 1 — Halaman Rumah</b> · Ayam Jago Galak. Beri 3 biji jagung.</div>
+      <div><b style="color:var(--accent2);">Bab 2 — Kebun Labu</b> · Orang-orangan Sawah. Petik 3 labu sesuai urutan ukuran (kecil → sedang → besar).</div>
+      <div><b style="color:var(--accent2);">Bab 3 — Jembatan Tua</b> · Ikan Sungai Raksasa. Pijak ubin aman sesuai pola.</div>
+      <div><b style="color:var(--accent2);">Bab 4 — Hutan Cemara</b> · Roh Hutan. Nyalakan 4 lentera sesuai urutan kedip.</div>
+      <div><b style="color:var(--accent2);">Bab 5 — Puncak Bukit</b> · Penunggu Bukit. Ulangi urutan 5 lentera, 3 ronde.</div>
+    </div>
+    <h2 style="margin-top:18px;">Kontrol</h2>
+    <div style="display:grid;gap:8px;font-size:15px;color:#3a463a;">
+      <div><b style="color:var(--accent2);">WASD / Panah</b> — berjalan</div>
+      <div><b style="color:var(--accent2);">Space / Enter / Aksi</b> — interaksi</div>
+      <div><b style="color:var(--accent2);">P / Esc</b> — jeda &nbsp;·&nbsp; <b style="color:var(--accent2);">M</b> — bisu &nbsp;·&nbsp; <b style="color:var(--accent2);">F</b> — layar penuh</div>
+    </div>
+    <p style="margin-top:14px;">Sentuh: joystick kiri bawah atau tap &amp; geser di mana saja. Tombol Aksi berubah sesuai konteks.</p>
+    <div class="menu">
+      <button id="btnHowBack" class="btn">Kembali <span class="arrow">←</span></button>
+    </div>
+  </div>
+</section>
+
+<section id="screenSettings" class="screen hide">
+  <div class="card">
+    <div class="eyebrow">Pengaturan</div>
+    <h2>Suara &amp; Tampilan</h2>
+    <div class="set-row"><span>Musik</span><div id="tgMusic" class="tg" role="switch" aria-checked="true" tabindex="0" aria-label="Musik"></div></div>
+    <div class="set-row"><span>Efek suara</span><div id="tgSfx" class="tg" role="switch" aria-checked="true" tabindex="0" aria-label="Efek suara"></div></div>
+    <div class="set-row"><span>Getar sentuh</span><div id="tgHaptic" class="tg" role="switch" aria-checked="true" tabindex="0" aria-label="Getar"></div></div>
+    <div class="menu">
+      <button id="btnResetData" class="btn danger">Hapus Data Tersimpan <span class="arrow">×</span></button>
+      <button id="btnSettingsBack" class="btn">Kembali <span class="arrow">←</span></button>
+    </div>
+  </div>
+</section>
+
+<section id="screenBabClear" class="screen hide">
+  <div class="card" style="text-align:center;">
+    <div class="eyebrow" style="color:var(--accent);" id="clearEyebrow">Bab Selesai</div>
+    <h1 style="font-size:1.8rem;margin-top:12px;" id="clearMsg">Bos mengalah.</h1>
+    <p class="lede" id="clearSub">Jalan berikutnya terbuka.</p>
+    <div class="menu">
+      <button id="btnNextBab" class="btn primary">Bab Berikutnya <span class="arrow">→</span></button>
+    </div>
+  </div>
+</section>
+
+<section id="screenWin" class="screen hide">
+  <div class="card" style="text-align:center;">
+    <div class="eyebrow" style="color:var(--accent);">Sampai Tujuan</div>
+    <h1 style="font-size:1.8rem;margin-top:12px;">Selamat datang<br>di rumah bukit</h1>
+    <p class="lede" id="winMsg">Lima bab, lima bos, satu bekal selamat.</p>
+    <p style="margin-top:10px;color:var(--accent2);font-weight:600;" id="winStats">Waktu: —</p>
+    <div class="menu">
+      <button id="btnPlayAgain" class="btn primary">Jalan Lagi <span class="arrow">→</span></button>
+      <button id="btnMenuWin" class="btn">Menu Utama</button>
+    </div>
+  </div>
+</section>
+
+<div id="modal" role="alertdialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="card">
+    <h2 id="mTitle" style="color:var(--accent2);">Yakin?</h2>
+    <p id="mMsg">Tindakan ini tidak bisa dibatalkan.</p>
+    <div class="menu">
+      <button id="mYes" class="btn danger">Ya</button>
+      <button id="mNo" class="btn">Batal</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="diag" id="diag"></div><script>
+"use strict";
+const STORAGE_KEY = "jalan_bukit_v3";
+const $ = (id) => document.getElementById(id);
+const clamp = (v,a,b)=> v<a?a:(v>b?b:v);
+
+const DEFAULT_STATE = { onboarded:false, bestTimeSec:null, musicOn:true, sfxOn:true, hapticOn:true };
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return { ...DEFAULT_STATE };
+    const p = JSON.parse(raw);
+    if(!p || typeof p !== "object") throw 0;
+    const s = { ...DEFAULT_STATE };
+    if(typeof p.onboarded === "boolean") s.onboarded = p.onboarded;
+    if(typeof p.bestTimeSec === "number" && p.bestTimeSec > 0) s.bestTimeSec = p.bestTimeSec;
+    if(typeof p.musicOn === "boolean") s.musicOn = p.musicOn;
+    if(typeof p.sfxOn === "boolean") s.sfxOn = p.sfxOn;
+    if(typeof p.hapticOn === "boolean") s.hapticOn = p.hapticOn;
+    return s;
+  }catch(e){ try{ localStorage.removeItem(STORAGE_KEY); }catch(_){} return { ...DEFAULT_STATE }; }
+}
+let state = loadState();
+function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){ toast("Penyimpanan penuh."); } }
+
+let toastTimer=null;
+function toast(msg){
+  const t = $("toast"); if(!t) return;
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("on"), 2600);
+}
+
+const AudioCtl = {
+  ctx:null, master:null, musicG:null, sfxG:null,
+  init(){
+    if(this.ctx) return this.ctx;
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return null;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain(); this.master.gain.value = 0.9; this.master.connect(this.ctx.destination);
+      this.musicG = this.ctx.createGain(); this.musicG.gain.value = state.musicOn ? 0.10 : 0; this.musicG.connect(this.master);
+      this.sfxG = this.ctx.createGain(); this.sfxG.gain.value = state.sfxOn ? 0.7 : 0; this.sfxG.connect(this.master);
+      return this.ctx;
+    }catch(e){ return null; }
+  },
+  resume(){ try{ const c = this.init(); if(c && c.state === "suspended") c.resume(); }catch(e){} },
+  setMusic(on){ if(this.musicG) this.musicG.gain.value = on ? 0.10 : 0; },
+  setSfx(on){ if(this.sfxG) this.sfxG.gain.value = on ? 0.7 : 0; },
+  tone(freq, dur, type, vol){
+    try{
+      const c = this.init(); if(!c || c.state !== "running") return;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type || "sine"; o.frequency.value = freq; g.gain.value = 0;
+      o.connect(g); g.connect(this.sfxG);
+      const t = c.currentTime;
+      g.gain.linearRampToValueAtTime(vol || 0.3, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.start(t); o.stop(t + dur + 0.02);
+    }catch(e){}
+  },
+  pickup(){ this.tone(720,.12,"triangle",.28); setTimeout(()=>this.tone(960,.16,"sine",.22),70); },
+  wrong(){ this.tone(220,.25,"sawtooth",.25); },
+  win(){ this.tone(660,.18,"sine",.28); setTimeout(()=>this.tone(880,.22,"sine",.26),110); setTimeout(()=>this.tone(1320,.4,"sine",.24),280); }
+};
+
+const canvas = $("game");
+const ctx = canvas ? canvas.getContext("2d") : null;
+let VW = 320, VH = 240, DPR = 1;
+function resizeCanvas(){
+  if(!canvas || !ctx) return;
+  let w = window.innerWidth || document.documentElement.clientWidth || 320;
+  let h = window.innerHeight || document.documentElement.clientHeight || 240;
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  VW = Math.max(120, Math.floor(w));
+  VH = Math.max(120, Math.floor(h));
+  canvas.width = Math.floor(VW * DPR);
+  canvas.height = Math.floor(VH * DPR);
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.scale(DPR, DPR);
+}
+let resizeT=null;
+function onResize(){ clearTimeout(resizeT); resizeT=setTimeout(resizeCanvas,120); }
+window.addEventListener("resize", onResize, { passive:true });
+window.addEventListener("orientationchange", onResize);
+if(window.visualViewport) window.visualViewport.addEventListener("resize", onResize, { passive:true });
+
+/* ============================================================
+   DATA BAB
+   ============================================================ */
+const WORLD = { w: 1200, h: 700 };
+const PLAYER = { x: 200, y: 400, r: 14, vx:0, vy:0, facing:1, walk:0, moving:false, spd: 200 };
+let currentBab = 0;
+let mode = "menu";
+let timeSec = 0;
+let particles = [];
+let camX = 0, camY = 0;
+let keys = {};
+let joy = { active:false, dx:0, dy:0 };
+let lastTs = 0, rafId = null;
+let message = "";
+let actPulse = 0;
+
+/* Interaksi dekat */
+function near(x, y, r){ return Math.hypot(PLAYER.x - x, PLAYER.y - y) < (r || 60); }
+
+/* ---------- Bab 1: Ayam Jago Galak (beri 3 biji jagung) ---------- */
+const BAB1 = {
+  name: "Halaman Rumah",
+  boss: "Ayam Jago Galak",
+  intro: "Ayam jago menjaga halaman. Ia tidak akan menyerang kalau kau memberinya 3 biji jagung.",
+  corns: [
+    { x: 300, y: 250, taken:false },
+    { x: 500, y: 550, taken:false },
+    { x: 700, y: 300, taken:false }
+  ],
+  rooster: { x: 900, y: 400, r: 28 },
+  given: 0,
+  done: false
+};
+/* ---------- Bab 2: Orang-orangan Sawah (petik labu urut ukuran) ---------- */
+const BAB2 = {
+  name: "Kebun Labu",
+  boss: "Orang-orangan Sawah",
+  intro: "Orang-orangan menunjuk tiga labu. Petik berurutan: kecil, sedang, besar. Salah urutan, ia akan mengusirmu (mulai ulang bab).",
+  pumpkins: [
+    { x: 350, y: 250, size: 1 }, // kecil
+    { x: 600, y: 300, size: 2 }, // sedang
+    { x: 850, y: 450, size: 3 }, // besar
+    { x: 500, y: 500, size: 2 }, // pengecoh
+    { x: 700, y: 200, size: 1 }  // pengecoh
+  ],
+  picked: 0,
+  done: false
+};
+/* ---------- Bab 3: Ikan Sungai Raksasa (pijak ubin aman) ---------- */
+const BAB3 = {
+  name: "Jembatan Tua",
+  boss: "Ikan Sungai Raksasa",
+  intro: "Jembatan retak. Pijak ubin dengan tanda emas — yang lain akan runtuh. Salah pijak → kembali ke awal jembatan.",
+  tiles: [
+    { x: 300, y: 400, safe:true },
+    { x: 400, y: 400, safe:false },
+    { x: 500, y: 400, safe:true },
+    { x: 600, y: 400, safe:true },
+    { x: 700, y: 400, safe:false },
+    { x: 800, y: 400, safe:true },
+    { x: 900, y: 400, safe:true }
+  ],
+  step: 0,
+  done: false
+};
+/* ---------- Bab 4: Roh Hutan (nyalakan 4 lentera sesuai urutan) ---------- */
+const BAB4 = {
+  name: "Hutan Cemara",
+  boss: "Roh Hutan",
+  intro: "Roh Hutan menyalakan lentera satu per satu. Nyalakan ulang dengan urutan yang sama.",
+  lanterns: [
+    { x: 300, y: 250, lit:false },
+    { x: 600, y: 250, lit:false },
+    { x: 300, y: 500, lit:false },
+    { x: 600, y: 500, lit:false }
+  ],
+  sequence: [2, 0, 3, 1], // indeks urutan yang benar
+  input: [],
+  done: false
+};
+/* ---------- Bab 5: Penunggu Bukit (ulangi urutan 5 lentera, 3 ronde) ---------- */
+const BAB5 = {
+  name: "Puncak Bukit",
+  boss: "Penunggu Bukit",
+  intro: "Penunggu Bukit menyalakan lentera dengan urutan panjang. Ulangi 3 kali. Setiap ronde lebih cepat dan lebih panjang.",
+  lanterns: [
+    { x: 250, y: 250, lit:false },
+    { x: 500, y: 250, lit:false },
+    { x: 750, y: 250, lit:false },
+    { x: 500, y: 500, lit:false },
+    { x: 250, y: 500, lit:false }
+  ],
+  round: 0,
+  sequence: [],
+  input: [],
+  done: false
+};
+
+const CHAPTERS = [BAB1, BAB2, BAB3, BAB4, BAB5];
+
+/* ============================================================
+   LAYAR & MODE
+   ============================================================ */
+const SCREENS = ["screenMenu","screenHow","screenSettings","screenBabClear","screenWin"];
+function showScreen(id){
+  for(const s of SCREENS){ const el=$(s); if(!el) continue; if(s===id) el.classList.remove("hide"); else el.classList.add("hide"); }
+}
+function showHud(on){ const h=$("hud"); if(h){ h.classList.toggle("on", !!on); h.setAttribute("aria-hidden", on?"false":"true"); } }
+function setMode(m){
+  mode = m;
+  showHud(m === "playing" || m === "paused");
+}
+function openConfirm(title,msg,cb){ $("mTitle").textContent=title; $("mMsg").textContent=msg; window._cb=cb; $("modal").classList.add("on"); $("mNo").focus(); }
+function closeConfirm(){ $("modal").classList.remove("on"); window._cb=null; }
+$("mNo").addEventListener("click", closeConfirm);
+$("mYes").addEventListener("click", ()=>{ const cb=window._cb; closeConfirm(); if(cb) cb(); });
+
+/* ============================================================
+   LOAD BAB
+   ============================================================ */
+function loadBab(index){
+  currentBab = clamp(index, 0, 4);
+  const ch = CHAPTERS[currentBab];
+  $("hudBab").textContent = currentBab + 1;
+  $("hudPuzzleName").textContent = ch.name;
+  // reset interaksi
+  if(ch === BAB1){ ch.corns.forEach(c=>c.taken=false); ch.given=0; ch.done=false; }
+  if(ch === BAB2){ ch.picked=0; ch.done=false; }
+  if(ch === BAB3){ ch.step=0; ch.done=false; }
+  if(ch === BAB4){ ch.lanterns.forEach(l=>l.lit=false); ch.input=[]; ch.done=false; startBab4Sequence(); }
+  if(ch === BAB5){ ch.round=0; ch.sequence=[]; ch.input=[]; ch.done=false; ch.lanterns.forEach(l=>l.lit=false); startBab5Round(); }
+  PLAYER.x = 150; PLAYER.y = 400;
+  PLAYER.facing = 1;
+  timeSec = 0;
+  particles = [];
+  camX = PLAYER.x - VW/2; camY = PLAYER.y - VH/2;
+  message = ch.intro;
+}
+
+/* ============================================================
+   LOGIKA PUZZLE
+   ============================================================ */
+let bab4Timer = null, bab5Timer = null;
+
+function startBab4Sequence(){
+  clearTimeout(bab4Timer);
+  BAB4.lanterns.forEach(l=>l.lit=false);
+  BAB4.input = [];
+  let i = 0;
+  const step = () => {
+    if(i >= BAB4.sequence.length){ message = "Sekarang giliranmu: nyalakan lentera dengan urutan yang sama."; return; }
+    const idx = BAB4.sequence[i];
+    BAB4.lanterns[idx].lit = true;
+    AudioCtl.tone(600 + idx*100, .2, "sine", .2);
+    setTimeout(()=>{ BAB4.lanterns[idx].lit = false; }, 500);
+    i++;
+    bab4Timer = setTimeout(step, 800);
+  };
+  setTimeout(step, 800);
+}
+
+function startBab5Round(){
+  clearTimeout(bab5Timer);
+  BAB5.lanterns.forEach(l=>l.lit=false);
+  BAB5.input = [];
+  BAB5.sequence = [];
+  BAB5.round++;
+  const len = 3 + BAB5.round; // 4, 5, 6
+  for(let i=0;i<len;i++) BAB5.sequence.push(Math.floor(Math.random()*5));
+  let i = 0;
+  const step = () => {
+    if(i >= BAB5.sequence.length){ message = "Ronde " + BAB5.round + ": ulangi urutannya."; return; }
+    const idx = BAB5.sequence[i];
+    BAB5.lanterns[idx].lit = true;
+    AudioCtl.tone(500 + idx*80, .15, "sine", .18);
+    setTimeout(()=>{ BAB5.lanterns[idx].lit = false; }, 400);
+    i++;
+    bab5Timer = setTimeout(step, 600 - BAB5.round*80);
+  };
+  setTimeout(step, 700);
+}
+
+function checkBab4(clickedIdx){
+  if(BAB4.done) return;
+  BAB4.input.push(clickedIdx);
+  BAB4.lanterns[clickedIdx].lit = true;
+  AudioCtl.tone(600 + clickedIdx*100, .15, "sine", .2);
+  setTimeout(()=>{ BAB4.lanterns[clickedIdx].lit = false; }, 400);
+  const i = BAB4.input.length - 1;
+  if(BAB4.input[i] !== BAB4.sequence[i]){
+    AudioCtl.wrong();
+    message = "Salah urutan. Roh Hutan mengulang dari awal.";
+    BAB4.input = [];
+    setTimeout(startBab4Sequence, 900);
+    return;
+  }
+  if(BAB4.input.length === BAB4.sequence.length){
+    BAB4.done = true;
+    message = "Roh Hutan mengangguk. Jalan terbuka.";
+    AudioCtl.win();
+    setTimeout(()=>{ triggerBabClear(); }, 800);
+  }
+}
+
+function checkBab5(clickedIdx){
+  if(BAB5.done) return;
+  BAB5.input.push(clickedIdx);
+  BAB5.lanterns[clickedIdx].lit = true;
+  AudioCtl.tone(500 + clickedIdx*80, .15, "sine", .2);
+  setTimeout(()=>{ BAB5.lanterns[clickedIdx].lit = false; }, 400);
+  const i = BAB5.input.length - 1;
+  if(BAB5.input[i] !== BAB5.sequence[i]){
+    AudioCtl.wrong();
+    message = "Salah. Penunggu Bukit mengulang. Ronde " + BAB5.round + ".";
+    BAB5.input = [];
+    setTimeout(startBab5Round, 900);
+    return;
+  }
+  if(BAB5.input.length === BAB5.sequence.length){
+    if(BAB5.round >= 3){
+      BAB5.done = true;
+      message = "Penunggu Bukit mundur. Jalan ke rumah terbuka.";
+      AudioCtl.win();
+      setTimeout(()=>{ triggerFinalWin(); }, 900);
+    } else {
+      message = "Ronde " + BAB5.round + " selesai.";
+      setTimeout(startBab5Round, 900);
+    }
+  }
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function render(t){
+  if(!ctx) return;
+  const dg = $("diag");
+  if(dg) dg.textContent = VW+"×"+VH+" · "+mode;
+
+  // Langit
+  const skyGrad = ctx.createLinearGradient(0,0,0,VH);
+  skyGrad.addColorStop(0,"#bfe0ec");
+  skyGrad.addColorStop(0.55,"#dcf0e2");
+  skyGrad.addColorStop(1,"#f8eecb");
+  ctx.fillStyle = skyGrad; ctx.fillRect(0,0,VW,VH);
+
+  // Kamera
+  const targetX = clamp(PLAYER.x - VW/2, 0, Math.max(0, WORLD.w - VW));
+  const targetY = clamp(PLAYER.y - VH/2, 0, Math.max(0, WORLD.h - VH));
+  camX += (targetX - camX) * 0.15;
+  camY += (targetY - camY) * 0.15;
+
+  ctx.save();
+  ctx.translate(-camX, -camY);
+
+  drawBackground();
+  drawChapterObjects(t);
+  drawPlayer(t);
+  drawParticles();
+  ctx.restore();
+
+  // Pesan panduan
+  if(message){
+    ctx.save();
+    ctx.font = "bold 14px 'Trebuchet MS', sans-serif";
+    ctx.textAlign = "center";
+    const w = Math.min(VW - 32, 600);
+    const wrapped = wrapText(message, w - 32);
+    const bh = 16 + wrapped.length * 20;
+    ctx.fillStyle = "rgba(31,42,30,.88)";
+    roundRect(VW/2 - w/2, 70, w, bh, 12); ctx.fill();
+    ctx.fillStyle = "#f6f0e2";
+    wrapped.forEach((line, i) => { ctx.fillText(line, VW/2, 92 + i*20); });
+    ctx.restore();
+  }
+}
+
+function drawBackground(){
+  // Bukit
+  ctx.fillStyle = "#7ba36b";
+  ctx.beginPath();
+  ctx.moveTo(-100, 500);
+  for(let x=-100; x<=WORLD.w+100; x+=100){
+    const y = 380 - Math.sin(x*0.003)*80 + Math.cos(x*0.0015)*50;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(WORLD.w+100, 800);
+  ctx.lineTo(-100, 800);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#5c8752";
+  ctx.beginPath();
+  ctx.moveTo(-100, 600);
+  for(let x=-100; x<=WORLD.w+100; x+=100){
+    const y = 500 - Math.sin(x*0.004 + 1)*60 + Math.cos(x*0.002)*40;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(WORLD.w+100, 900);
+  ctx.lineTo(-100, 900);
+  ctx.closePath();
+  ctx.fill();
+  // Jalan
+  ctx.fillStyle = "#c8b085";
+  ctx.fillRect(0, 380, WORLD.w, 80);
+  ctx.fillStyle = "#b89a72";
+  for(let x=0; x<WORLD.w; x+=60){
+    ctx.fillRect(x, 395, 40, 3);
+  }
+}
+
+function drawChapterObjects(t){
+  const ch = CHAPTERS[currentBab];
+  if(ch === BAB1){
+    // Ayam jago
+    ctx.save();
+    ctx.translate(ch.rooster.x, ch.rooster.y);
+    ctx.fillStyle = "rgba(0,0,0,.15)";
+    ctx.beginPath(); ctx.ellipse(0, 20, 30, 8, 0, 0, 6.28); ctx.fill();
+    // badan
+    ctx.fillStyle = "#c84a3a";
+    ctx.beginPath(); ctx.ellipse(0, 0, 20, 16, 0, 0, 6.28); ctx.fill();
+    // kepala
+    ctx.fillStyle = "#e85a4a";
+    ctx.beginPath(); ctx.arc(18, -10, 10, 0, 6.28); ctx.fill();
+    // jengger
+    ctx.fillStyle = "#a02820";
+    ctx.beginPath(); ctx.moveTo(18,-20); ctx.lineTo(15,-26); ctx.lineTo(20,-24); ctx.lineTo(22,-30); ctx.lineTo(24,-22); ctx.fill();
+    // paruh
+    ctx.fillStyle = "#e8a040";
+    ctx.beginPath(); ctx.moveTo(26,-8); ctx.lineTo(34,-6); ctx.lineTo(26,-4); ctx.fill();
+    // mata
+    ctx.fillStyle = "#1a1a1a"; ctx.beginPath(); ctx.arc(20, -12, 1.5, 0, 6.28); ctx.fill();
+    // ekor
+    ctx.fillStyle = "#8a2a20";
+    ctx.beginPath(); ctx.moveTo(-18,0); ctx.lineTo(-32,-8); ctx.lineTo(-28,4); ctx.fill();
+    // nyalakan efek jika puzzle selesai
+    if(ch.done){ ctx.globalAlpha = 0.3; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, 0, 50, 0, 6.28); ctx.fill(); }
+    ctx.restore();
+    // Biji jagung
+    for(const c of ch.corns){
+      if(c.taken) continue;
+      const bob = Math.sin(t*3 + c.x)*3;
+      ctx.save(); ctx.translate(c.x, c.y + bob);
+      ctx.fillStyle = "#e8c060";
+      ctx.beginPath(); ctx.ellipse(0, 0, 8, 12, 0, 0, 6.28); ctx.fill();
+      ctx.fillStyle = "#c8a040";
+      ctx.fillRect(-1, -10, 2, 4); ctx.fillRect(-1, 4, 2, 4);
+      ctx.restore();
+    }
+  } else if(ch === BAB2){
+    // Orang-orangan
+    ctx.save();
+    ctx.translate(600, 400);
+    // tiang
+    ctx.fillStyle = "#8a6b4a"; ctx.fillRect(-4, -60, 8, 120);
+    // silang
+    ctx.fillRect(-40, -30, 80, 8);
+    // kepala (karung)
+    ctx.fillStyle = "#e8d5a0"; ctx.beginPath(); ctx.arc(0, -70, 16, 0, 6.28); ctx.fill();
+    // mata
+    ctx.fillStyle = "#1a1a1a"; ctx.beginPath(); ctx.arc(-5, -72, 2, 0, 6.28); ctx.fill(); ctx.beginPath(); ctx.arc(5, -72, 2, 0, 6.28); ctx.fill();
+    // topi
+    ctx.fillStyle = "#a24a3a"; ctx.beginPath(); ctx.moveTo(-18, -82); ctx.lineTo(0, -100); ctx.lineTo(18, -82); ctx.fill();
+    // baju
+    ctx.fillStyle = "#5a8a9a"; ctx.fillRect(-20, -50, 40, 40);
+    if(ch.done){ ctx.globalAlpha = 0.3; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, -20, 90, 0, 6.28); ctx.fill(); }
+    ctx.restore();
+    // Labu
+    for(const p of ch.pumpkins){
+      const r = 10 + p.size * 6;
+      ctx.save(); ctx.translate(p.x, p.y);
+      ctx.fillStyle = "#d87a30"; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.28); ctx.fill();
+      ctx.fillStyle = "#b85a20";
+      ctx.beginPath(); ctx.moveTo(-r+2, 0); ctx.quadraticCurveTo(0, -r, r-2, 0); ctx.fill();
+      ctx.fillStyle = "#5a3a2a"; ctx.fillRect(-2, -r-6, 4, 6);
+      // label ukuran
+      ctx.fillStyle = "#1a1a1a"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(p.size === 1 ? "S" : (p.size === 2 ? "M" : "L"), 0, 4);
+      ctx.restore();
+    }
+  } else if(ch === BAB3){
+    // Jembatan: papan kayu di atas air
+    ctx.fillStyle = "#5a8ab0";
+    ctx.fillRect(200, 350, 900, 100);
+    for(const tile of ch.tiles){
+      ctx.save(); ctx.translate(tile.x, tile.y);
+      ctx.fillStyle = tile.safe ? "#c8a050" : "#8a6b4a";
+      ctx.fillRect(-30, -30, 60, 60);
+      ctx.strokeStyle = "#5a3a22"; ctx.lineWidth = 2;
+      ctx.strokeRect(-30, -30, 60, 60);
+      if(tile.safe){
+        ctx.fillStyle = "#e8c060"; ctx.beginPath(); ctx.arc(0, 0, 8, 0, 6.28); ctx.fill();
+      }
+      ctx.restore();
+    }
+    // ikan
+    ctx.save(); ctx.translate(700, 560 + Math.sin(t*2)*10);
+    ctx.fillStyle = "#4a6a9a"; ctx.beginPath(); ctx.ellipse(0, 0, 40, 14, 0, 0, 6.28); ctx.fill();
+    ctx.fillStyle = "#3a5a8a"; ctx.beginPath(); ctx.moveTo(-35,0); ctx.lineTo(-55,-14); ctx.lineTo(-55,14); ctx.fill();
+    ctx.fillStyle = "#1a1a1a"; ctx.beginPath(); ctx.arc(20, -3, 2.5, 0, 6.28); ctx.fill();
+    if(ch.done){ ctx.globalAlpha = 0.3; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, 0, 60, 0, 6.28); ctx.fill(); }
+    ctx.restore();
+  } else if(ch === BAB4 || ch === BAB5){
+    // Lentera
+    const chObj = ch;
+    for(const l of chObj.lanterns){
+      ctx.save(); ctx.translate(l.x, l.y);
+      // cahaya
+      if(l.lit){
+        ctx.fillStyle = "rgba(255,220,150,.35)";
+        ctx.beginPath(); ctx.arc(0, 0, 50, 0, 6.28); ctx.fill();
+      }
+      // tiang
+      ctx.fillStyle = "#3a2a1a"; ctx.fillRect(-2, 10, 4, 40);
+      // lentera
+      ctx.fillStyle = l.lit ? "#ffe8a0" : "#8a7a5a";
+      ctx.fillRect(-10, -10, 20, 24);
+      ctx.fillStyle = "#5a4a2a";
+      ctx.fillRect(-12, -12, 24, 4);
+      ctx.fillRect(-12, 12, 24, 4);
+      ctx.restore();
+    }
+    // Bos
+    if(ch === BAB4){
+      ctx.save(); ctx.translate(900, 380);
+      ctx.fillStyle = "rgba(120,200,150,.65)";
+      ctx.beginPath(); ctx.arc(0, 0, 40, 0, 6.28); ctx.fill();
+      ctx.fillStyle = "#e8f0d8";
+      ctx.beginPath(); ctx.arc(0, -8, 20, 0, 6.28); ctx.fill();
+      ctx.fillStyle = "#1a2a1a";
+      ctx.beginPath(); ctx.arc(-6, -8, 3, 0, 6.28); ctx.fill();
+      ctx.beginPath(); ctx.arc(6, -8, 3, 0, 6.28); ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.save(); ctx.translate(950, 380);
+      ctx.fillStyle = "rgba(40,20,60,.75)";
+      ctx.beginPath(); ctx.arc(0, 0, 55, 0, 6.28); ctx.fill();
+      ctx.fillStyle = "rgba(200,74,58,.8)";
+      ctx.beginPath(); ctx.arc(-10, -10, 4, 0, 6.28); ctx.fill();
+      ctx.beginPath(); ctx.arc(10, -10, 4, 0, 6.28); ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+
+function drawPlayer(t){
+  ctx.save();
+  ctx.translate(PLAYER.x, PLAYER.y);
+  ctx.fillStyle = "rgba(0,0,0,.18)";
+  ctx.beginPath(); ctx.ellipse(0, 2, 16, 6, 0, 0, 6.28); ctx.fill();
+  const bob = PLAYER.moving ? Math.sin(PLAYER.walk)*1.5 : 0;
+  ctx.translate(0, -bob);
+  const step = PLAYER.moving ? Math.sin(PLAYER.walk)*4 : 0;
+  // kaki
+  ctx.fillStyle = "#3a4a3a";
+  ctx.fillRect(-7 + step*0.4, -6, 5, 12);
+  ctx.fillRect(2 - step*0.4, -6, 5, 12);
+  // badan
+  ctx.fillStyle = "#4a7a5a";
+  ctx.beginPath(); ctx.ellipse(0, -22, 11, 18, 0, 0, 6.28); ctx.fill();
+  // tangan
+  ctx.fillStyle = "#e8c8a0";
+  const armSwing = PLAYER.moving ? Math.sin(PLAYER.walk + Math.PI) * 3 : 0;
+  ctx.beginPath(); ctx.arc(-11, -22 + armSwing, 4, 0, 6.28); ctx.fill();
+  ctx.beginPath(); ctx.arc(11, -22 - armSwing, 4, 0, 6.28); ctx.fill();
+  // kepala
+  ctx.fillStyle = "#e8c8a0"; ctx.beginPath(); ctx.arc(0, -46, 11, 0, 6.28); ctx.fill();
+  // rambut
+  ctx.fillStyle = "#3a2a1a"; ctx.beginPath(); ctx.arc(0, -50, 11, Math.PI, 0); ctx.fill();
+  // mata
+  ctx.fillStyle = "#1a1a1a";
+  ctx.beginPath(); ctx.arc(PLAYER.facing*3 - 2, -46, 1.6, 0, 6.28); ctx.fill();
+  ctx.beginPath(); ctx.arc(PLAYER.facing*3 + 2, -46, 1.6, 0, 6.28); ctx.fill();
+  // topi
+  ctx.fillStyle = "#c8a040";
+  ctx.beginPath(); ctx.ellipse(0, -55, 14, 4, 0, 0, 6.28); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, -58, 8, Math.PI, 0); ctx.fill();
+  ctx.restore();
+}
+function drawParticles(){
+  for(const p of particles){
+    ctx.globalAlpha = Math.max(0, p.life/p.max);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.28); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function spawnParticles(x, y, n, color, spd){
+  for(let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, s = (spd||40)*(0.4+Math.random());
+    particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life:.8+Math.random()*.5, max:1.3, color, size:2+Math.random()*2 });
+  }
+}
+function wrapText(text, maxW){
+  const words = text.split(" ");
+  const lines = [];
+  let cur = "";
+  ctx.font = "bold 14px 'Trebuchet MS', sans-serif";
+  for(const w of words){
+    const test = cur ? cur + " " + w : w;
+    if(ctx.measureText(test).width > maxW){
+      if(cur) lines.push(cur);
+      cur = w;
+    } else cur = test;
+  }
+  if(cur) lines.push(cur);
+  return lines;
+}
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+
+/* ============================================================
+   INTERAKSI & UPDATE
+   ============================================================ */
+function tryAction(){
+  const ch = CHAPTERS[currentBab];
+  if(ch.done) return;
+  if(ch === BAB1){
+    for(const c of ch.corns){
+      if(c.taken) continue;
+      if(near(c.x, c.y, 70)){
+        c.taken = true;
+        ch.given++;
+        spawnParticles(c.x, c.y, 12, "#e8c060", 70);
+        AudioCtl.pickup();
+        if(ch.given >= 3){
+          ch.done = true;
+          message = "Ayam jago kenyang. Ia menyingkir. Jalan terbuka.";
+          AudioCtl.win();
+          setTimeout(()=>triggerBabClear(), 900);
+        } else {
+          message = "Kamu memberi " + ch.given + "/3 biji jagung.";
+        }
+        return;
+      }
+    }
+    toast("Dekati biji jagung untuk mengambil.");
+  } else if(ch === BAB2){
+    for(let i=0;i<ch.pumpkins.length;i++){
+      const p = ch.pumpkins[i];
+      if(near(p.x, p.y, 70)){
+        // urutan benar: size 1,2,3
+        const expected = ch.picked + 1;
+        if(p.size === expected){
+          p.picked = true;
+          ch.picked++;
+          spawnParticles(p.x, p.y, 12, "#d87a30", 70);
+          AudioCtl.pickup();
+          if(ch.picked >= 3){
+            ch.done = true;
+            message = "Orang-orangan sawah mengangguk. Jalan terbuka.";
+            AudioCtl.win();
+            setTimeout(()=>triggerBabClear(), 900);
+          } else {
+            message = "Labu ke-" + ch.picked + " terpetik. Lanjutkan.";
+          }
+          return;
+        } else {
+          AudioCtl.wrong();
+          message = "Salah urutan. Mulai ulang dari labu kecil.";
+          ch.picked = 0;
+          ch.pumpkins.forEach(x => x.picked = false);
+          return;
+        }
+      }
+    }
+  } else if(ch === BAB3){
+    for(const tile of ch.tiles){
+      if(near(tile.x, tile.y, 50)){
+        if(tile.safe){
+          ch.step++;
+          AudioCtl.tone(600, .12, "sine", .2);
+          if(ch.step >= ch.tiles.filter(t=>t.safe).length){
+            ch.done = true;
+            message = "Kamu menyeberang. Ikan mundur. Jalan terbuka.";
+            AudioCtl.win();
+            setTimeout(()=>triggerBabClear(), 900);
+          } else {
+            message = "Ubin aman (" + ch.step + "/" + ch.tiles.filter(t=>t.safe).length + ").";
+          }
+        } else {
+          AudioCtl.wrong();
+          message = "Ubin rapuh! Kembali ke awal jembatan.";
+          ch.step = 0;
+          PLAYER.x = 150; PLAYER.y = 400;
+        }
+        return;
+      }
+    }
+  } else if(ch === BAB4){
+    for(let i=0;i<ch.lanterns.length;i++){
+      if(near(ch.lanterns[i].x, ch.lanterns[i].y, 70)){
+        checkBab4(i);
+        return;
+      }
+    }
+  } else if(ch === BAB5){
+    for(let i=0;i<ch.lanterns.length;i++){
+      if(near(ch.lanterns[i].x, ch.lanterns[i].y, 70)){
+        checkBab5(i);
+        return;
+      }
+    }
+  }
+}
+function update(dt){
+  const p = PLAYER;
+  let ax = 0, ay = 0;
+  if(keys.a || keys.left) ax -= 1;
+  if(keys.d || keys.right) ax += 1;
+  if(keys.w || keys.up) ay -= 1;
+  if(keys.s || keys.down) ay += 1;
+  if(joy.active){ ax += joy.dx; ay += joy.dy; }
+  const mag = Math.hypot(ax, ay);
+  if(mag > 1){ ax /= mag; ay /= mag; }
+  p.moving = (ax !== 0 || ay !== 0);
+  if(p.moving){
+    p.facing = ax >= 0 ? 1 : -1;
+    p.walk += dt * 10;
+    p.x += ax * p.spd * dt;
+    p.y += ay * p.spd * dt;
+    p.x = clamp(p.x, 80, WORLD.w - 80);
+    p.y = clamp(p.y, 200, WORLD.h - 150);
+  }
+  for(let i=particles.length-1;i>=0;i--){
+    const pt = particles[i];
+    pt.x += pt.vx*dt; pt.y += pt.vy*dt;
+    pt.vx *= (1 - dt*3); pt.vy *= (1 - dt*3);
+    pt.life -= dt;
+    if(pt.life <= 0) particles.splice(i,1);
+  }
+  timeSec += dt;
+}
+
+/* ============================================================
+   LOOP & TRANSISI
+   ============================================================ */
+function loop(ts){
+  if(!lastTs) lastTs = ts;
+  let dt = (ts - lastTs) / 1000;
+  lastTs = ts;
+  if(dt > 0.05) dt = 0.05;
+  if(mode === "playing") update(dt);
+  render(ts/1000);
+  rafId = requestAnimationFrame(loop);
+}
+
+function triggerBabClear(){
+  setMode("babclear");
+  showScreen("screenBabClear");
+  const ch = CHAPTERS[currentBab];
+  $("clearEyebrow").textContent = "Bab " + (currentBab+1) + " Selesai";
+  $("clearMsg").textContent = "Bos mengalah.";
+  $("clearSub").textContent = (currentBab < 4) ? ("Bab berikutnya: " + CHAPTERS[currentBab+1].name + " · Bos: " + CHAPTERS[currentBab+1].boss) : "Semua bab selesai.";
+  if(currentBab >= 4){
+    $("clearEyebrow").textContent = "Malam Selesai";
+    $("clearMsg").textContent = "Kau sampai di rumah bukit.";
+    $("clearSub").textContent = "Lima bab, lima bos, satu bekal selamat.";
+    $("btnNextBab").textContent = "Lihat akhir";
+    $("btnNextBab").onclick = triggerFinalWin;
+  } else {
+    $("btnNextBab").textContent = "Bab " + (currentBab+2);
+    $("btnNextBab").onclick = () => { loadBab(currentBab+1); setMode("playing"); showScreen(""); };
+  }
+}
+function triggerFinalWin(){
+  setMode("win");
+  showScreen("screenWin");
+  if(state.bestTimeSec === null){ state.bestTimeSec = 0; }
+  $("winStats").textContent = "Kamu menyelesaikan lima bab.";
+  AudioCtl.win();
+}
+
+/* ============================================================
+   KONTROL
+   ============================================================ */
+function startGame(){
+  AudioCtl.resume();
+  loadBab(0);
+  setMode("playing");
+  showScreen("");
+  if(canvas && canvas.focus){ canvas.setAttribute("tabindex","0"); canvas.focus(); }
+}
+function pauseGame(){
+  if(mode !== "playing") return;
+  setMode("paused");
+  openConfirm("Jeda", "Lanjutkan atau keluar ke menu?", ()=>{ setMode("menu"); showScreen("screenMenu"); });
+}
+function resumeGame(){ if(mode === "paused"){ closeConfirm(); setMode("playing"); } }
+
+function toggleMute(){
+  state.musicOn = !state.musicOn; state.sfxOn = state.musicOn; saveState(); syncSettingsUI();
+  AudioCtl.setMusic(state.musicOn); AudioCtl.setSfx(state.sfxOn);
+  toast(state.musicOn ? "Suara dihidupkan" : "Suara dibisukan");
+}
+function toggleFullscreen(){
+  try{
+    if(!document.fullscreenElement){
+      const el = document.documentElement;
+      const p = el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : Promise.reject());
+      Promise.resolve(p).catch(()=>toast("Layar penuh tidak didukung."));
+    } else document.exitFullscreen();
+  }catch(e){ toast("Layar penuh tidak tersedia."); }
+}
+
+/* Keyboard */
+window.addEventListener("keydown", (ev)=>{
+  if(ev.repeat) return;
+  const k = (ev.key || "").toLowerCase();
+  if(k === "w" || k === "arrowup"){ keys.w = true; ev.preventDefault(); return; }
+  if(k === "a" || k === "arrowleft"){ keys.a = true; ev.preventDefault(); return; }
+  if(k === "s" || k === "arrowdown"){ keys.s = true; ev.preventDefault(); return; }
+  if(k === "d" || k === "arrowright"){ keys.d = true; ev.preventDefault(); return; }
+  if(k === "p" || k === "escape"){
+    if(mode === "playing"){ pauseGame(); ev.preventDefault(); }
+    else if(mode === "paused"){ resumeGame(); ev.preventDefault(); }
+    return;
+  }
+  if(k === "m"){ toggleMute(); ev.preventDefault(); return; }
+  if(k === "f"){ toggleFullscreen(); ev.preventDefault(); return; }
+  if(k === " " || k === "enter"){
+    if(mode === "playing"){ tryAction(); ev.preventDefault(); }
+    else if(mode === "menu"){ startGame(); ev.preventDefault(); }
+  }
+});
+window.addEventListener("keyup", (ev)=>{
+  const k = (ev.key || "").toLowerCase();
+  if(k === "w" || k === "arrowup") keys.w = false;
+  if(k === "a" || k === "arrowleft") keys.a = false;
+  if(k === "s" || k === "arrowdown") keys.s = false;
+  if(k === "d" || k === "arrowright") keys.d = false;
+});
+window.addEventListener("blur", ()=>{ keys = {}; resetJoy(); if(mode === "playing") pauseGame(); });
+
+/* Joystick */
+const joyEl = $("joy"), knobEl = $("joyKnob");
+let joyId = null, joyC = {x:0,y:0}; const JOY_MAX = 40;
+function resetJoy(){ joy.active = false; joy.dx = 0; joy.dy = 0; if(knobEl) knobEl.style.transform = "translate(-50%,-50%)"; joyId = null; }
+if(joyEl && knobEl){
+  joyEl.addEventListener("pointerdown", (ev)=>{
+    if(joyId !== null) return; ev.preventDefault();
+    joyId = ev.pointerId; try{ joyEl.setPointerCapture(joyId); }catch(e){}
+    const r = joyEl.getBoundingClientRect();
+    joyC = { x: r.left + r.width/2, y: r.top + r.height/2 };
+    joy.active = true; onMove(ev);
+  });
+  joyEl.addEventListener("pointermove", (ev)=>{ if(ev.pointerId !== joyId) return; onMove(ev); });
+  function end(ev){ if(ev.pointerId !== joyId) return; try{ joyEl.releasePointerCapture(joyId); }catch(e){} resetJoy(); }
+  joyEl.addEventListener("pointerup", end);
+  joyEl.addEventListener("pointercancel", end);
+  joyEl.addEventListener("lostpointercapture", end);
+  function onMove(ev){
+    const dx = ev.clientX - joyC.x, dy = ev.clientY - joyC.y;
+    const mag = Math.min(JOY_MAX, Math.hypot(dx, dy));
+    const ang = Math.atan2(dy, dx);
+    const kx = Math.cos(ang) * mag, ky = Math.sin(ang) * mag;
+    knobEl.style.transform = "translate(calc(-50% + " + kx + "px), calc(-50% + " + ky + "px))";
+    joy.dx = kx/JOY_MAX; joy.dy = ky/JOY_MAX;
+  }
+}
+/* Tap-drag */
+let tapId = null, tapStart = {x:0,y:0};
+if(canvas){
+  canvas.addEventListener("pointerdown", (ev)=>{
+    if(mode !== "playing") return;
+    if(tapId !== null) return;
+    tapId = ev.pointerId; tapStart = { x: ev.clientX, y: ev.clientY };
+    try{ canvas.setPointerCapture(tapId); }catch(e){}
+    joy.active = true; joy.dx = 0; joy.dy = 0;
+  });
+  canvas.addEventListener("pointermove", (ev)=>{
+    if(ev.pointerId !== tapId) return;
+    const dx = ev.clientX - tapStart.x, dy = ev.clientY - tapStart.y;
+    const mag = Math.min(60, Math.hypot(dx, dy));
+    if(mag < 8){ joy.dx = 0; joy.dy = 0; return; }
+    const ang = Math.atan2(dy, dx);
+    joy.dx = Math.cos(ang) * (mag/60);
+    joy.dy = Math.sin(ang) * (mag/60);
+  });
+  function endTap(ev){
+    if(ev.pointerId !== tapId) return;
+    try{ canvas.releasePointerCapture(tapId); }catch(e){}
+    tapId = null; joy.active = false; joy.dx = 0; joy.dy = 0;
+  }
+  canvas.addEventListener("pointerup", endTap);
+  canvas.addEventListener("pointercancel", endTap);
+  canvas.addEventListener("lostpointercapture", endTap);
+  canvas.addEventListener("contextmenu", (e)=>e.preventDefault());
+}
+
+/* Tombol Aksi */
+$("actBtn").addEventListener("pointerdown", (ev)=>{ ev.preventDefault(); tryAction(); });
+
+/* Tombol UI */
+$("btnPlay").addEventListener("click", startGame);
+$("btnHow").addEventListener("click", ()=>{ setMode("how"); showScreen("screenHow"); });
+$("btnSettings").addEventListener("click", ()=>{ setMode("settings"); showScreen("screenSettings"); syncSettingsUI(); });
+$("btnHowBack").addEventListener("click", ()=>{ setMode("menu"); showScreen("screenMenu"); });
+$("btnSettingsBack").addEventListener("click", ()=>{ setMode("menu"); showScreen("screenMenu"); });
+$("btnPause").addEventListener("click", pauseGame);
+$("btnMute").addEventListener("click", toggleMute);
+$("btnFs").addEventListener("click", toggleFullscreen);
+$("btnPlayAgain").addEventListener("click", startGame);
+$("btnMenuWin").addEventListener("click", ()=>{ setMode("menu"); showScreen("screenMenu"); });
+
+function syncSettingsUI(){
+  $("tgMusic").setAttribute("aria-checked", String(state.musicOn));
+  $("tgSfx").setAttribute("aria-checked", String(state.sfxOn));
+  $("tgHaptic").setAttribute("aria-checked", String(state.hapticOn));
+}
+$("tgMusic").addEventListener("click", ()=>{ state.musicOn=!state.musicOn; saveState(); syncSettingsUI(); AudioCtl.setMusic(state.musicOn); });
+$("tgSfx").addEventListener("click", ()=>{ state.sfxOn=!state.sfxOn; saveState(); syncSettingsUI(); AudioCtl.setSfx(state.sfxOn); });
+$("tgHaptic").addEventListener("click", ()=>{ state.hapticOn=!state.hapticOn; saveState(); syncSettingsUI(); });
+$("btnResetData").addEventListener("click", ()=>{
+  openConfirm("Hapus data?", "Pengaturan dan rekor waktu akan dihapus.", ()=>{
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+    state = { ...DEFAULT_STATE };
+    syncSettingsUI();
+    toast("Data dihapus.");
+  });
+});
+
+try{ history.pushState({}, "", location.href); }catch(e){}
+window.addEventListener("popstate", ()=>{
+  if(mode === "playing"){ pauseGame(); try{ history.pushState({},"",location.href); }catch(e){} }
+  else if(mode === "paused"){ resumeGame(); try{ history.pushState({},"",location.href); }catch(e){} }
+  else { try{ history.pushState({},"",location.href); }catch(e){} }
+});
+
+function boot(){
+  resizeCanvas();
+  loadBab(0);
+  syncSettingsUI();
+  rafId = requestAnimationFrame(loop);
+  if(!state.onboarded){
+    setTimeout(()=>{ state.onboarded = true; saveState(); setMode("how"); showScreen("screenHow"); }, 300);
+  } else {
+    setMode("menu"); showScreen("screenMenu");
+  }
+}
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+else boot();
+</script>
+</body>
+</html>
